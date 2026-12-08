@@ -1,1 +1,109 @@
 
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winter SMP - Staff Panel</title>
+  <style>
+    body {
+      visibility: hidden;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eaf6ff;
+      color: #17324d;
+    }
+    header {
+      background: #b9e3ff;
+      padding: 22px;
+      text-align: center;
+    }
+    main {
+      max-width: 800px;
+      margin: 25px auto;
+      padding: 20px;
+    }
+    .panel {
+      background: white;
+      padding: 22px;
+      margin: 15px 0;
+      border-radius: 14px;
+      box-shadow: 0 3px 12px #aac7dc;
+    }
+    a, button {
+      display: inline-block;
+      background: #247bb5;
+      color: white;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>❄️ Winter SMP</h1>
+    <h2>Staff Panel</h2>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h3>Bun venit în panoul Staff!</h3>
+      <p>Acest panou este destinat membrilor Staff autorizați.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Informații server</h3>
+      <p>IP: smp-de-iarna.mcsh.gg</p>
+      <p>Versiune: Minecraft 1.21.x</p>
+    </div>
+
+    <div class="panel">
+      <h3>Linkuri utile</h3>
+      <p><a href="https://discord.gg/yRYyRCJq">Discord Winter SMP</a></p>
+      <p><a href="index.html">Înapoi la site</a></p>
+    </div>
+
+    <button id="logout">Deconectare</button>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (async function () {
+      const db = window.supabase.createClient(
+        "https://byqnycmbupwevnmjomyb.supabase.co",
+        "sb_publishable_CDeYNCgNaE7Vq6ZNEGSxmA_dW2nh94e"
+      );
+
+      const { data: sessionData } = await db.auth.getSession();
+      const user = sessionData.session?.user;
+
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const { data: role, error } = await db
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error || !["staff", "owner"].includes(role?.role)) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      document.body.style.visibility = "visible";
+
+      document.getElementById("logout").addEventListener("click", async () => {
+        await db.auth.signOut();
+        window.location.href = "login.html";
+      });
+    })();
+  </script>
+</body>
+</html>
+
