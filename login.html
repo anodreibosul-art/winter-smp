@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winter SMP - Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #071827;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    .panel {
+      background: #102b40;
+      padding: 30px;
+      border-radius: 18px;
+      width: min(85%, 350px);
+      text-align: center;
+    }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 0;
+    }
+    button {
+      background: #65caff;
+      color: #062033;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #message { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>❄️ Winter SMP</h1>
+    <h2>Conectare Staff / Owner</h2>
+
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="Email" required>
+      <input id="password" type="password" placeholder="Parolă" required>
+      <button type="submit">Conectare</button>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://byqnycmbupwevnmjomyb.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_CDeYNCgNaE7Vq6ZNEGSxmA_dW2nh94e";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const message = document.getElementById("message");
+      message.textContent = "Se verifică datele...";
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+      });
+
+      if (error) {
+        message.textContent = "Date de conectare incorecte.";
+        return;
+      }
+
+      const { data: roleData, error: roleError } = await db
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+      if (roleError || !roleData) {
+        await db.auth.signOut();
+        message.textContent = "Nu ai acces la panouri.";
+        return;
+      }
+
+      if (roleData.role === "owner") {
+        window.location.href = "owner.html";
+      } else if (roleData.role === "staff") {
+        window.location.href = "staff.html";
+      } else {
+        await db.auth.signOut();
+        message.textContent = "Rol neautorizat.";
+      }
+    });
+  </script>
+</body>
+</html>
