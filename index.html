@@ -4,31 +4,98 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Winter SMP</title>
 <style>
-:root{--bg:#071b35;--panel:#102d50;--ice:#9ee8ff;--white:#f4fbff;--muted:#b7d1e5}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--white);background:radial-gradient(circle at top,#174c79,#071b35 58%);min-height:100vh}
-header{padding:26px 18px;text-align:center;border-bottom:1px solid #ffffff22}h1{font-size:clamp(2rem,7vw,3.8rem);margin:8px;color:var(--ice);text-shadow:0 0 22px #55cfff66}
-main{max-width:950px;margin:auto;padding:22px 16px}.hero,.card{background:#102d50cc;border:1px solid #a9eaff33;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0003}
-.hero{text-align:center}.btn{display:inline-block;background:var(--ice);color:#08213c;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:bold;margin:5px;border:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.muted{color:var(--muted)}.price{font-size:1.35rem;color:var(--ice);font-weight:bold}
-footer{text-align:center;padding:25px;color:var(--muted)}
+:root{--bg:#071b35;--panel:#102d50;--ice:#9ee8ff;--white:#f4fbff;--muted:#b7d1e5;--line:#a9eaff44}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--white);background:radial-gradient(circle at top,#174c79,#071b35 60%);min-height:100vh}
+header{text-align:center;padding:24px 16px 16px;border-bottom:1px solid #ffffff22}h1{font-size:clamp(2rem,7vw,3.5rem);margin:8px;color:var(--ice);text-shadow:0 0 22px #55cfff66}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px;position:sticky;top:0;background:#071b35ee;z-index:5;border-bottom:1px solid var(--line)}
+button,.btn{background:var(--ice);color:#08213c;border:0;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+nav button{background:#163b60;color:var(--white);border:1px solid var(--line)}nav button.active{background:var(--ice);color:#08213c}
+main{max-width:950px;margin:auto;padding:18px 14px}.page{display:none}.page.active{display:block}
+.card,.hero{background:#102d50dd;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.hero{text-align:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+h2{color:var(--ice)}.muted,.note{color:var(--muted);line-height:1.5}.price{font-size:1.3rem;color:var(--ice);font-weight:bold}
+label{display:block;color:var(--muted);margin:12px 0 5px}input,textarea,select{width:100%;padding:11px;border-radius:9px;border:1px solid #8adfff66;background:#061a30;color:white;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 120px;gap:10px}.report{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;background:#071b3580}.tag{color:var(--ice);font-weight:bold}
+footer{text-align:center;padding:24px;color:var(--muted)}.warning{border-left:3px solid #f0c66b;padding:10px 12px;background:#4b3b182c;color:#ffe8b0;border-radius:7px}
+@media(max-width:500px){nav button{flex:1 1 40%}.row{grid-template-columns:1fr 100px}}
 </style></head>
 <body>
 <header><div>❄️ MINECRAFT 1.21.x ❄️</div><h1>WINTER SMP</h1><div class="muted">Aventura începe aici</div></header>
+<nav>
+<button class="active" data-page="home">Acasă</button>
+<button data-page="shop">Magazin</button>
+<button data-page="rules">Reguli</button>
+<button data-page="staff">Staff</button>
+<button data-page="owner">Owner</button>
+</nav>
 <main>
-<section class="hero"><h2>Bine ai venit pe Winter SMP!</h2><p class="muted">Intră pe server și joacă împreună cu comunitatea.</p>
-<p><strong>IP:</strong> <span id="ip">smp-de-iarna.mcsh.gg</span></p>
-<button class="btn" onclick="navigator.clipboard?.writeText(document.getElementById('ip').textContent)">Copiază IP</button>
-<a class="btn" id="discord" href="https://discord.gg/yRYyRCJq" target="_blank" rel="noopener">Discord</a>
+<section id="home" class="page active">
+<div class="hero"><h2>Bine ai venit pe Winter SMP!</h2><p class="muted">Intră pe server și joacă împreună cu comunitatea.</p>
+<p><strong>IP:</strong> <span id="publicIp">smp-de-iarna.mcsh.gg</span></p>
+<button onclick="copyIp()">Copiază IP</button> <a class="btn" id="publicDiscord" href="https://discord.gg/yRYyRCJq" target="_blank" rel="noopener">Discord</a>
+<p class="muted">Versiune: <span id="publicVersion">1.21.x</span></p><p id="announcementPublic"></p></div>
+<div class="card"><h2>Rankuri</h2><div class="grid" id="publicRanks"></div><p class="muted">Owner este un rang administrativ și nu este de vânzare.</p></div>
 </section>
-<section class="card"><h2>Rankuri</h2><div class="grid" id="ranks"></div><p class="muted">Owner este un rang administrativ și nu este de vânzare.</p></section>
-<section class="card"><h2>Magazin</h2><div class="grid" id="items"></div><p class="muted">Magazin demonstrativ: plata și livrarea automată nu sunt activate.</p></section>
-<section class="card"><h2>Reguli</h2><p id="rules">Respectă jucătorii, nu folosi cheat-uri și păstrează un comportament civilizat.</p></section>
+<section id="shop" class="page">
+<div class="card"><h2>Magazin Winter SMP</h2><div class="grid" id="publicItems"></div><p class="note">Magazin demonstrativ: plata și livrarea automată nu sunt activate.</p></div>
+</section>
+<section id="rules" class="page"><div class="card"><h2>Reguli</h2><p id="publicRules">Respectă jucătorii, nu folosi cheat-uri și păstrează un comportament civilizat.</p></div></section>
+<section id="staff" class="page">
+<div class="card"><h2>Staff Panel — Rapoarte și reclamații</h2>
+<form id="reportForm">
+<label>Numele tău (staff)</label><input id="staffName" maxlength="32" required placeholder="Numele tău Minecraft">
+<label>Numele jucătorului raportat</label><input id="reportedPlayer" maxlength="32" required placeholder="Numele jucătorului">
+<label>Tipul raportului</label><select id="reportType"><option>Reclamație</option><option>Raport de comportament</option><option>Bug / problemă</option><option>Altceva</option></select>
+<label>Descriere</label><textarea id="reportDetails" rows="4" maxlength="1200" required placeholder="Descrie pe scurt situația..."></textarea>
+<button type="submit">Salvează raportul</button></form>
+</div>
+<div class="card"><h2>Rapoarte salvate</h2><div id="reportsList"></div><button onclick="exportReports()">Descarcă rapoartele (JSON)</button><button onclick="clearReports()">Șterge toate rapoartele</button></div>
+<div class="card warning"><b>Notă:</b> versiunea aceasta este demonstrativă. Rapoartele se salvează doar în browserul dispozitivului curent și nu sunt trimise automat Ownerului sau celorlalți membri staff.</div>
+</section>
+<section id="owner" class="page">
+<div class="card"><h2>Owner Panel — Setări server</h2>
+<label>IP server</label><input id="cfgIp">
+<label>Link Discord</label><input id="cfgDiscord">
+<label>Versiune Minecraft</label><input id="cfgVersion">
+<label>Monedă</label><input id="cfgCurrency">
+</div>
+<div class="card"><h2>Prețuri rankuri (lei)</h2>
+<div class="row"><div><label>VIP</label><input id="cfgVipName" value="VIP"></div><div><label>Preț</label><input id="cfgVipPrice" type="number" min="0"></div></div>
+<div class="row"><div><label>VIP+</label><input id="cfgVipPlusName" value="VIP+"></div><div><label>Preț</label><input id="cfgVipPlusPrice" type="number" min="0"></div></div>
+<div class="row"><div><label>MVP</label><input id="cfgMvpName" value="MVP"></div><div><label>Preț</label><input id="cfgMvpPrice" type="number" min="0"></div></div>
+<p class="note">Owner rămâne rang administrativ și nu este de vânzare.</p></div>
+<div class="card"><h2>Crate-uri și coins</h2>
+<label>Winter Crate (lei)</label><input id="cfgWinterCrate" type="number" min="0">
+<label>Ice Crate (lei)</label><input id="cfgIceCrate" type="number" min="0">
+<label>1.000 Coins (lei)</label><input id="cfgCoins1" type="number" min="0">
+<label>5.000 Coins (lei)</label><input id="cfgCoins5" type="number" min="0">
+</div>
+<div class="card"><h2>Anunțuri și reguli</h2><label>Anunț pentru jucători</label><textarea id="cfgAnnouncement" rows="3"></textarea><label>Reguli</label><textarea id="cfgRules" rows="4"></textarea>
+<button onclick="saveConfig()">Salvează setările</button><button onclick="downloadConfig()">Descarcă setările JSON</button><p id="saveStatus" class="note">Setările se păstrează local în acest browser.</p></div>
+<div class="card warning"><b>Important despre securitate:</b> panourile Owner și Staff nu au autentificare în această versiune. Nu le considera private sau securizate. Setările Owner sunt locale și nu se sincronizează automat la ceilalți jucători. Pentru acces real pe roluri și rapoarte comune este necesar un backend securizat.</div>
+</section>
 </main><footer>❄️ Winter SMP • RON (lei)</footer>
 <script>
-const defaults={ip:"smp-de-iarna.mcsh.gg",discord:"https://discord.gg/yRYyRCJq",version:"1.21.x",currency:"RON",ranks:[{name:"VIP",price:15},{name:"VIP+",price:25},{name:"MVP",price:40}],items:[{name:"Winter Crate",price:8},{name:"Ice Crate",price:12},{name:"1.000 Coins",price:10},{name:"5.000 Coins",price:30}],announcement:"",rules:"Respectă jucătorii, nu folosi cheat-uri și păstrează un comportament civilizat."};
-let cfg={...defaults};try{cfg={...defaults,...JSON.parse(localStorage.getItem("winterConfig")||"{}")}}catch(e){}
-function render(){document.getElementById("ip").textContent=cfg.ip;document.getElementById("discord").href=cfg.discord;document.getElementById("rules").textContent=cfg.rules;
-document.getElementById("ranks").innerHTML=cfg.ranks.map(x=>`<div class="card"><h3>${esc(x.name)}</h3><div class="price">${Number(x.price)||0} lei</div></div>`).join("");
-document.getElementById("items").innerHTML=cfg.items.map(x=>`<div class="card"><h3>${esc(x.name)}</h3><div class="price">${Number(x.price)||0} lei</div></div>`).join("")}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}render();
+const defaults={ip:"smp-de-iarna.mcsh.gg",discord:"https://discord.gg/yRYyRCJq",version:"1.21.x",currency:"RON",vipPrice:15,vipPlusPrice:25,mvpPrice:40,winterCrate:8,iceCrate:12,coins1:10,coins5:30,announcement:"",rules:"Respectă jucătorii, nu folosi cheat-uri și păstrează un comportament civilizat."};
+function readConfig(){try{return {...defaults,...JSON.parse(localStorage.getItem("winterConfig")||"{}")}}catch(e){return {...defaults}}}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){const c=readConfig();document.getElementById("publicIp").textContent=c.ip;document.getElementById("publicDiscord").href=c.discord;document.getElementById("publicVersion").textContent=c.version;document.getElementById("announcementPublic").textContent=c.announcement;
+document.getElementById("publicRules").textContent=c.rules;
+document.getElementById("publicRanks").innerHTML=[["VIP",c.vipPrice],["VIP+",c.vipPlusPrice],["MVP",c.mvpPrice]].map(x=>`<div class="card"><h3>${safe(x[0])}</h3><div class="price">${Number(x[1])||0} lei</div></div>`).join("");
+document.getElementById("publicItems").innerHTML=[["Winter Crate",c.winterCrate],["Ice Crate",c.iceCrate],["1.000 Coins",c.coins1],["5.000 Coins",c.coins5]].map(x=>`<div class="card"><h3>${safe(x[0])}</h3><div class="price">${Number(x[1])||0} lei</div></div>`).join("");
+for(const [id,key] of [["cfgIp","ip"],["cfgDiscord","discord"],["cfgVersion","version"],["cfgCurrency","currency"],["cfgVipPrice","vipPrice"],["cfgVipPlusPrice","vipPlusPrice"],["cfgMvpPrice","mvpPrice"],["cfgWinterCrate","winterCrate"],["cfgIceCrate","iceCrate"],["cfgCoins1","coins1"],["cfgCoins5","coins5"],["cfgAnnouncement","announcement"],["cfgRules","rules"]])document.getElementById(id).value=c[key]??"";
+renderReports()}
+function saveConfig(){const c={ip:cfgIp.value.trim(),discord:cfgDiscord.value.trim(),version:cfgVersion.value.trim(),currency:cfgCurrency.value.trim(),vipPrice:+cfgVipPrice.value,vipPlusPrice:+cfgVipPlusPrice.value,mvpPrice:+cfgMvpPrice.value,winterCrate:+cfgWinterCrate.value,iceCrate:+cfgIceCrate.value,coins1:+cfgCoins1.value,coins5:+cfgCoins5.value,announcement:cfgAnnouncement.value,rules:cfgRules.value};localStorage.setItem("winterConfig",JSON.stringify(c));document.getElementById("saveStatus").textContent="Setările au fost salvate în browserul acestui dispozitiv.";render()}
+function downloadConfig(){const b=new Blob([JSON.stringify(readConfig(),null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="winter-smp-settings.json";a.click();URL.revokeObjectURL(a.href)}
+function copyIp(){const v=document.getElementById("publicIp").textContent;navigator.clipboard?.writeText(v)}
+function getReports(){try{return JSON.parse(localStorage.getItem("winterStaffReports")||"[]")}catch(e){return []}}
+function putReports(a){localStorage.setItem("winterStaffReports",JSON.stringify(a));renderReports()}
+document.getElementById("reportForm").addEventListener("submit",e=>{e.preventDefault();const a=getReports();a.unshift({id:Date.now(),staff:staffName.value.trim(),player:reportedPlayer.value.trim(),type:reportType.value,details:reportDetails.value.trim(),date:new Date().toLocaleString("ro-RO"),done:false});putReports(a);e.target.reset()});
+function renderReports(){const a=getReports(),root=document.getElementById("reportsList");if(!root)return;if(!a.length){root.innerHTML='<p class="note">Nu există rapoarte salvate pe acest dispozitiv.</p>';return}root.innerHTML=a.map(r=>`<article class="report"><div class="tag">${safe(r.type)} • ${r.done?"Rezolvat":"În așteptare"}</div><p><b>Jucător:</b> ${safe(r.player)}<br><b>Staff:</b> ${safe(r.staff)}<br><b>Data:</b> ${safe(r.date)}</p><p>${safe(r.details)}</p><button onclick="toggleReport(${r.id})">${r.done?"Redeschide":"Marchează rezolvat"}</button><button onclick="removeReport(${r.id})">Șterge</button></article>`).join("")}
+function toggleReport(id){putReports(getReports().map(r=>r.id===id?{...r,done:!r.done}:r))}
+function removeReport(id){putReports(getReports().filter(r=>r.id!==id))}
+function clearReports(){if(confirm("Ștergi toate rapoartele de pe acest dispozitiv?"))putReports([])}
+function exportReports(){const b=new Blob([JSON.stringify(getReports(),null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="winter-smp-reports.json";a.click();URL.revokeObjectURL(a.href)}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===b.dataset.page));}));
+render();
 </script></body></html>
