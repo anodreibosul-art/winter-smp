@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Winter SMP • Owner Panel</title>
+<style>
+:root{--bg:#071b35;--panel:#102d50;--ice:#9ee8ff;--white:#f4fbff;--muted:#b7d1e5}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#174c79,#071b35 60%);color:var(--white);font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;border-bottom:1px solid #ffffff22}h1{color:var(--ice);margin:5px}
+main{max-width:850px;margin:auto;padding:18px}.box{background:#102d50dd;border:1px solid #a9eaff44;border-radius:16px;padding:18px;margin:14px 0}
+label{display:block;margin:12px 0 5px;color:var(--muted)}input,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #8adfff66;background:#061a30;color:white;font-size:16px}
+button,.link{background:var(--ice);color:#08213c;border:0;border-radius:10px;padding:12px 16px;font-weight:bold;margin:8px 6px 0 0;cursor:pointer;text-decoration:none;display:inline-block}
+.note{color:var(--muted);line-height:1.5}.row{display:grid;grid-template-columns:1fr 130px;gap:10px}
+</style></head><body>
+<header><div>❄️ WINTER SMP</div><h1>Owner Panel</h1><div>Configurare locală</div></header>
+<main>
+<div class="box"><h2>Setări server</h2>
+<label>IP server</label><input id="ip">
+<label>Link Discord</label><input id="discord">
+<label>Versiune Minecraft</label><input id="version">
+<label>Monedă</label><input id="currency">
+</div>
+<div class="box"><h2>Prețuri rankuri (lei)</h2>
+<div class="row"><div><label>VIP</label><input id="vipName" value="VIP"></div><div><label>Preț</label><input id="vipPrice" type="number" min="0"></div></div>
+<div class="row"><div><label>VIP+</label><input id="vipPlusName" value="VIP+"></div><div><label>Preț</label><input id="vipPlusPrice" type="number" min="0"></div></div>
+<div class="row"><div><label>MVP</label><input id="mvpName" value="MVP"></div><div><label>Preț</label><input id="mvpPrice" type="number" min="0"></div></div>
+<p class="note">Owner rămâne rang administrativ și nu este listat la vânzare.</p></div>
+<div class="box"><h2>Magazin</h2>
+<label>Winter Crate (lei)</label><input id="winterCrate" type="number" min="0">
+<label>Ice Crate (lei)</label><input id="iceCrate" type="number" min="0">
+<label>1.000 Coins (lei)</label><input id="coins1" type="number" min="0">
+<label>5.000 Coins (lei)</label><input id="coins5" type="number" min="0">
+</div>
+<div class="box"><h2>Anunțuri și reguli</h2><label>Anunț pentru jucători</label><textarea id="announcement" rows="3"></textarea><label>Reguli</label><textarea id="rules" rows="4"></textarea></div>
+<div class="box"><button onclick="save()">Salvează pe acest dispozitiv</button><button onclick="downloadConfig()">Descarcă setările (JSON)</button><a class="link" href="index.html">Vezi site-ul</a><p id="status" class="note">Setările se păstrează local în browserul acestui dispozitiv.</p></div>
+<div class="box"><strong>Important despre securitate</strong><p class="note">Acesta este un panou demonstrativ local, fără autentificare și fără server backend. Nu este protejat pentru administrare publică. Nu publica parole sau chei secrete aici. Modificările nu se văd automat la ceilalți jucători; pentru publicare trebuie actualizat site-ul și încărcate fișierele noi în GitHub.</p></div>
+</main>
+<script>
+const d={ip:"smp-de-iarna.mcsh.gg",discord:"https://discord.gg/yRYyRCJq",version:"1.21.x",currency:"RON",vipPrice:15,vipPlusPrice:25,mvpPrice:40,winterCrate:8,iceCrate:12,coins1:10,coins5:30,announcement:"",rules:"Respectă jucătorii, nu folosi cheat-uri și păstrează un comportament civilizat."};
+const ids=Object.keys(d);let c={...d};try{c={...d,...JSON.parse(localStorage.getItem("winterConfig")||"{}")}}catch(e){}
+function fill(){for(const k of ids){const el=document.getElementById(k);if(el)el.value=c[k]??""}}fill();
+function collect(){let o={};for(const k of ids){const el=document.getElementById(k);if(el)o[k]=el.value}o.ranks=[{name:"VIP",price:+o.vipPrice},{name:"VIP+",price:+o.vipPlusPrice},{name:"MVP",price:+o.mvpPrice}];o.items=[{name:"Winter Crate",price:+o.winterCrate},{name:"Ice Crate",price:+o.iceCrate},{name:"1.000 Coins",price:+o.coins1},{name:"5.000 Coins",price:+o.coins5}];return o}
+function save(){const o=collect();localStorage.setItem("winterConfig",JSON.stringify(o));document.getElementById("status").textContent="Setările au fost salvate în browserul acestui dispozitiv."}
+function downloadConfig(){const blob=new Blob([JSON.stringify(collect(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="winter-smp-settings.json";a.click();URL.revokeObjectURL(a.href)}
+</script></body></html>
