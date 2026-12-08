@@ -39,4 +39,36 @@ function fill(){for(const k of ids){const el=document.getElementById(k);if(el)el
 function collect(){let o={};for(const k of ids){const el=document.getElementById(k);if(el)o[k]=el.value}o.ranks=[{name:"VIP",price:+o.vipPrice},{name:"VIP+",price:+o.vipPlusPrice},{name:"MVP",price:+o.mvpPrice}];o.items=[{name:"Winter Crate",price:+o.winterCrate},{name:"Ice Crate",price:+o.iceCrate},{name:"1.000 Coins",price:+o.coins1},{name:"5.000 Coins",price:+o.coins5}];return o}
 function save(){const o=collect();localStorage.setItem("winterConfig",JSON.stringify(o));document.getElementById("status").textContent="Setările au fost salvate în browserul acestui dispozitiv."}
 function downloadConfig(){const blob=new Blob([JSON.stringify(collect(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="winter-smp-settings.json";a.click();URL.revokeObjectURL(a.href)}
-</script></body></html>
+</script></body></html> 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function () {
+  const db = window.supabase.createClient(
+    "https://byqnycmbupwevnmjomyb.supabase.co",
+    "sb_publishable_CDeYNCgNaE7Vq6ZNEGSxmA_dW2nh94e"
+  );
+
+  const { data: sessionData } = await db.auth.getSession();
+  const user = sessionData.session?.user;
+
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  const { data: role, error } = await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || role?.role !== "owner") {
+    window.location.href = "login.html";
+    return;
+  }
+
+  document.body.style.visibility = "visible";
+})();
+</script>
+</body>
+</html>
